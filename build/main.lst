@@ -1,4 +1,4 @@
-ARM GAS  /var/folders/cw/yd42cdzd0yd5y__m68_66wjm0000gn/T//ccVMV3rp.s 			page 1
+ARM GAS  /var/folders/cw/yd42cdzd0yd5y__m68_66wjm0000gn/T//cc2tIhE0.s 			page 1
 
 
    1              		.cpu cortex-m4
@@ -33,67 +33,84 @@ ARM GAS  /var/folders/cw/yd42cdzd0yd5y__m68_66wjm0000gn/T//ccVMV3rp.s 			page 1
    3:Core/Src/main.c **** #include "stm32f4xx_hal.h"
    4:Core/Src/main.c **** #include "main.h"
    5:Core/Src/main.c **** #include<string.h>
-   6:Core/Src/main.c **** 
-   7:Core/Src/main.c **** void SystemClockConfig(void);
-   8:Core/Src/main.c **** void UART2_Init(void);
-   9:Core/Src/main.c **** void Error_handler(void);
-  10:Core/Src/main.c **** 
-  11:Core/Src/main.c **** uint8_t convert_to_upper(uint8_t data);
-  12:Core/Src/main.c **** 
+   6:Core/Src/main.c **** #include<stdbool.h>
+   7:Core/Src/main.c **** 
+   8:Core/Src/main.c **** void SystemClockConfig(void);
+   9:Core/Src/main.c **** void UART2_Init(void);
+  10:Core/Src/main.c **** void Error_handler(void);
+  11:Core/Src/main.c **** 
+  12:Core/Src/main.c **** uint8_t convert_to_upper(uint8_t data);
   13:Core/Src/main.c **** 
-  14:Core/Src/main.c **** UART_HandleTypeDef huart2;
-  15:Core/Src/main.c **** 
-  16:Core/Src/main.c **** char *user_data = "The application is running\r\n";
-  17:Core/Src/main.c **** 
-  18:Core/Src/main.c **** int main(void)
-  19:Core/Src/main.c **** {
-  20:Core/Src/main.c ****     HAL_Init();
-  21:Core/Src/main.c ****     SystemClockConfig();
-  22:Core/Src/main.c ****     UART2_Init();
-  23:Core/Src/main.c **** 
-  24:Core/Src/main.c ****     uint16_t len_of_data = strlen(user_data);
-  25:Core/Src/main.c ****     HAL_UART_Transmit(&huart2, (uint8_t*)user_data, len_of_data, HAL_MAX_DELAY);
-  26:Core/Src/main.c **** 
-  27:Core/Src/main.c ****     uint8_t rcv_data;
-  28:Core/Src/main.c ****     uint8_t data_buffer[100];
-  29:Core/Src/main.c ****     uint32_t count = 0;
+  14:Core/Src/main.c **** 
+  15:Core/Src/main.c **** UART_HandleTypeDef huart2;
+  16:Core/Src/main.c **** 
+  17:Core/Src/main.c **** char *user_data = "The application is running\r\n";
+  18:Core/Src/main.c **** 
+  19:Core/Src/main.c **** uint8_t data_buffer[100];
+  20:Core/Src/main.c **** uint32_t count = 0;
+  21:Core/Src/main.c **** uint8_t recv_data;
+  22:Core/Src/main.c **** 
+  23:Core/Src/main.c **** bool reception_complete = false;
+  24:Core/Src/main.c **** 
+  25:Core/Src/main.c **** int main(void)
+  26:Core/Src/main.c **** {
+  27:Core/Src/main.c ****     HAL_Init();
+  28:Core/Src/main.c ****     SystemClockConfig();
+  29:Core/Src/main.c ****     UART2_Init();
   30:Core/Src/main.c **** 
-ARM GAS  /var/folders/cw/yd42cdzd0yd5y__m68_66wjm0000gn/T//ccVMV3rp.s 			page 2
+ARM GAS  /var/folders/cw/yd42cdzd0yd5y__m68_66wjm0000gn/T//cc2tIhE0.s 			page 2
 
 
-  31:Core/Src/main.c ****     while(1)
-  32:Core/Src/main.c ****     {
-  33:Core/Src/main.c ****         HAL_UART_Receive(&huart2, &rcv_data, 1, HAL_MAX_DELAY);
-  34:Core/Src/main.c **** 
-  35:Core/Src/main.c ****         if ((rcv_data != '\r') && (rcv_data != '\n'))
-  36:Core/Src/main.c ****         {
-  37:Core/Src/main.c ****             if (count < sizeof(data_buffer) - 1U)
-  38:Core/Src/main.c ****             {
-  39:Core/Src/main.c ****                 data_buffer[count++] = convert_to_upper(rcv_data);
-  40:Core/Src/main.c ****             }
-  41:Core/Src/main.c ****         }
-  42:Core/Src/main.c ****         else
-  43:Core/Src/main.c ****         {
-  44:Core/Src/main.c ****             uint8_t new_line[] = "\r\n";
+  31:Core/Src/main.c ****     uint16_t len_of_data = strlen(user_data);
+  32:Core/Src/main.c ****     HAL_UART_Transmit(&huart2, (uint8_t*)user_data, len_of_data, HAL_MAX_DELAY);
+  33:Core/Src/main.c **** 
+  34:Core/Src/main.c ****     while(reception_complete == false)
+  35:Core/Src/main.c ****     {
+  36:Core/Src/main.c **** 
+  37:Core/Src/main.c ****     HAL_UART_Receive_IT(&huart2, &recv_data, 1);
+  38:Core/Src/main.c **** 
+  39:Core/Src/main.c ****     }
+  40:Core/Src/main.c **** 
+  41:Core/Src/main.c ****     while(1);
+  42:Core/Src/main.c ****     // uint8_t rcv_data;
+  43:Core/Src/main.c ****     // uint8_t data_buffer[100];
+  44:Core/Src/main.c ****     // uint32_t count = 0;
   45:Core/Src/main.c **** 
-  46:Core/Src/main.c ****             data_buffer[count] = '\0';
-  47:Core/Src/main.c ****             HAL_UART_Transmit(&huart2, data_buffer, count, HAL_MAX_DELAY);
-  48:Core/Src/main.c ****             HAL_UART_Transmit(&huart2, new_line, sizeof(new_line) - 1U, HAL_MAX_DELAY);
-  49:Core/Src/main.c ****             count = 0;
-  50:Core/Src/main.c ****         }
-  51:Core/Src/main.c ****     }
-  52:Core/Src/main.c **** }
-  53:Core/Src/main.c **** 
-  54:Core/Src/main.c **** void SystemClockConfig(void)
-  55:Core/Src/main.c **** {
-  29              		.loc 1 55 1 view -0
+  46:Core/Src/main.c ****     // while(1)
+  47:Core/Src/main.c ****     // {
+  48:Core/Src/main.c ****     //     HAL_UART_Receive(&huart2, &rcv_data, 1, HAL_MAX_DELAY);
+  49:Core/Src/main.c **** 
+  50:Core/Src/main.c ****     //     if ((rcv_data != '\r') && (rcv_data != '\n'))
+  51:Core/Src/main.c ****     //     {
+  52:Core/Src/main.c ****     //         if (count < sizeof(data_buffer) - 1U)
+  53:Core/Src/main.c ****     //         {
+  54:Core/Src/main.c ****     //             data_buffer[count++] = convert_to_upper(rcv_data);
+  55:Core/Src/main.c ****     //         }
+  56:Core/Src/main.c ****     //     }
+  57:Core/Src/main.c ****     //     else
+  58:Core/Src/main.c ****     //     {
+  59:Core/Src/main.c ****     //         uint8_t new_line[] = "\r\n";
+  60:Core/Src/main.c **** 
+  61:Core/Src/main.c ****     //         data_buffer[count] = '\0';
+  62:Core/Src/main.c ****     //         HAL_UART_Transmit(&huart2, data_buffer, count, HAL_MAX_DELAY);
+  63:Core/Src/main.c ****     //         HAL_UART_Transmit(&huart2, new_line, sizeof(new_line) - 1U, HAL_MAX_DELAY);
+  64:Core/Src/main.c ****     //         count = 0;
+  65:Core/Src/main.c ****     //     }
+  66:Core/Src/main.c ****     // }
+  67:Core/Src/main.c **** 
+  68:Core/Src/main.c ****     return 0;
+  69:Core/Src/main.c **** }
+  70:Core/Src/main.c **** 
+  71:Core/Src/main.c **** void SystemClockConfig(void)
+  72:Core/Src/main.c **** {
+  29              		.loc 1 72 1 view -0
   30              		.cfi_startproc
   31              		@ args = 0, pretend = 0, frame = 0
   32              		@ frame_needed = 0, uses_anonymous_args = 0
   33              		@ link register save eliminated.
-  56:Core/Src/main.c ****     
-  57:Core/Src/main.c **** }
-  34              		.loc 1 57 1 view .LVU1
+  73:Core/Src/main.c ****     
+  74:Core/Src/main.c **** }
+  34              		.loc 1 74 1 view .LVU1
   35 0000 7047     		bx	lr
   36              		.cfi_endproc
   37              	.LFE135:
@@ -101,43 +118,43 @@ ARM GAS  /var/folders/cw/yd42cdzd0yd5y__m68_66wjm0000gn/T//ccVMV3rp.s 			page 1
   40              		.align	1
   41              		.global	Error_handler
   42              		.syntax unified
+ARM GAS  /var/folders/cw/yd42cdzd0yd5y__m68_66wjm0000gn/T//cc2tIhE0.s 			page 3
+
+
   43              		.thumb
   44              		.thumb_func
   46              	Error_handler:
   47              	.LFB137:
-  58:Core/Src/main.c **** 
-  59:Core/Src/main.c **** void UART2_Init()
-  60:Core/Src/main.c **** {
-  61:Core/Src/main.c ****     huart2.Instance                     =    USART2;
-  62:Core/Src/main.c ****     huart2.Init.BaudRate                =    115200;
-  63:Core/Src/main.c ****     huart2.Init.WordLength              =    UART_WORDLENGTH_8B;
-  64:Core/Src/main.c ****     huart2.Init.StopBits                =    UART_STOPBITS_1;
-  65:Core/Src/main.c ****     huart2.Init.Parity                  =    UART_PARITY_NONE;
-  66:Core/Src/main.c ****     huart2.Init.HwFlowCtl               =    UART_HWCONTROL_NONE;
-  67:Core/Src/main.c ****     huart2.Init.Mode                    =    UART_MODE_TX_RX;
-  68:Core/Src/main.c **** 
-  69:Core/Src/main.c ****     if (HAL_OK != HAL_UART_Init(&huart2))
-  70:Core/Src/main.c ****     {
-ARM GAS  /var/folders/cw/yd42cdzd0yd5y__m68_66wjm0000gn/T//ccVMV3rp.s 			page 3
-
-
-  71:Core/Src/main.c ****         //There is a problem
-  72:Core/Src/main.c ****         Error_handler();
-  73:Core/Src/main.c ****     }
-  74:Core/Src/main.c **** }
   75:Core/Src/main.c **** 
-  76:Core/Src/main.c **** void Error_handler(void)
+  76:Core/Src/main.c **** void UART2_Init()
   77:Core/Src/main.c **** {
-  48              		.loc 1 77 1 view -0
+  78:Core/Src/main.c ****     huart2.Instance                     =    USART2;
+  79:Core/Src/main.c ****     huart2.Init.BaudRate                =    115200;
+  80:Core/Src/main.c ****     huart2.Init.WordLength              =    UART_WORDLENGTH_8B;
+  81:Core/Src/main.c ****     huart2.Init.StopBits                =    UART_STOPBITS_1;
+  82:Core/Src/main.c ****     huart2.Init.Parity                  =    UART_PARITY_NONE;
+  83:Core/Src/main.c ****     huart2.Init.HwFlowCtl               =    UART_HWCONTROL_NONE;
+  84:Core/Src/main.c ****     huart2.Init.Mode                    =    UART_MODE_TX_RX;
+  85:Core/Src/main.c **** 
+  86:Core/Src/main.c ****     if (HAL_OK != HAL_UART_Init(&huart2))
+  87:Core/Src/main.c ****     {
+  88:Core/Src/main.c ****         //There is a problem
+  89:Core/Src/main.c ****         Error_handler();
+  90:Core/Src/main.c ****     }
+  91:Core/Src/main.c **** }
+  92:Core/Src/main.c **** 
+  93:Core/Src/main.c **** void Error_handler(void)
+  94:Core/Src/main.c **** {
+  48              		.loc 1 94 1 view -0
   49              		.cfi_startproc
   50              		@ Volatile: function does not return.
   51              		@ args = 0, pretend = 0, frame = 0
   52              		@ frame_needed = 0, uses_anonymous_args = 0
   53              		@ link register save eliminated.
   54              	.L3:
-  78:Core/Src/main.c ****     while(1);
-  55              		.loc 1 78 5 view .LVU3
-  56              		.loc 1 78 10 view .LVU4
+  95:Core/Src/main.c ****     while(1);
+  55              		.loc 1 95 5 view .LVU3
+  56              		.loc 1 95 10 view .LVU4
   57 0000 FEE7     		b	.L3
   58              		.cfi_endproc
   59              	.LFE137:
@@ -149,8 +166,8 @@ ARM GAS  /var/folders/cw/yd42cdzd0yd5y__m68_66wjm0000gn/T//ccVMV3rp.s 			page 1
   66              		.thumb_func
   68              	UART2_Init:
   69              	.LFB136:
-  60:Core/Src/main.c ****     huart2.Instance                     =    USART2;
-  70              		.loc 1 60 1 view -0
+  77:Core/Src/main.c ****     huart2.Instance                     =    USART2;
+  70              		.loc 1 77 1 view -0
   71              		.cfi_startproc
   72              		@ args = 0, pretend = 0, frame = 0
   73              		@ frame_needed = 0, uses_anonymous_args = 0
@@ -159,362 +176,404 @@ ARM GAS  /var/folders/cw/yd42cdzd0yd5y__m68_66wjm0000gn/T//ccVMV3rp.s 			page 1
   76              		.cfi_def_cfa_offset 8
   77              		.cfi_offset 3, -8
   78              		.cfi_offset 14, -4
-  61:Core/Src/main.c ****     huart2.Init.BaudRate                =    115200;
-  79              		.loc 1 61 5 view .LVU6
-  61:Core/Src/main.c ****     huart2.Init.BaudRate                =    115200;
-  80              		.loc 1 61 41 is_stmt 0 view .LVU7
+  78:Core/Src/main.c ****     huart2.Init.BaudRate                =    115200;
+  79              		.loc 1 78 5 view .LVU6
+ARM GAS  /var/folders/cw/yd42cdzd0yd5y__m68_66wjm0000gn/T//cc2tIhE0.s 			page 4
+
+
+  78:Core/Src/main.c ****     huart2.Init.BaudRate                =    115200;
+  80              		.loc 1 78 41 is_stmt 0 view .LVU7
   81 0002 0948     		ldr	r0, .L8
   82 0004 094B     		ldr	r3, .L8+4
   83 0006 0360     		str	r3, [r0]
-  62:Core/Src/main.c ****     huart2.Init.WordLength              =    UART_WORDLENGTH_8B;
-  84              		.loc 1 62 5 is_stmt 1 view .LVU8
-  62:Core/Src/main.c ****     huart2.Init.WordLength              =    UART_WORDLENGTH_8B;
-  85              		.loc 1 62 41 is_stmt 0 view .LVU9
+  79:Core/Src/main.c ****     huart2.Init.WordLength              =    UART_WORDLENGTH_8B;
+  84              		.loc 1 79 5 is_stmt 1 view .LVU8
+  79:Core/Src/main.c ****     huart2.Init.WordLength              =    UART_WORDLENGTH_8B;
+  85              		.loc 1 79 41 is_stmt 0 view .LVU9
   86 0008 4FF4E133 		mov	r3, #115200
   87 000c 4360     		str	r3, [r0, #4]
-  63:Core/Src/main.c ****     huart2.Init.StopBits                =    UART_STOPBITS_1;
-  88              		.loc 1 63 5 is_stmt 1 view .LVU10
-  63:Core/Src/main.c ****     huart2.Init.StopBits                =    UART_STOPBITS_1;
-  89              		.loc 1 63 41 is_stmt 0 view .LVU11
+  80:Core/Src/main.c ****     huart2.Init.StopBits                =    UART_STOPBITS_1;
+  88              		.loc 1 80 5 is_stmt 1 view .LVU10
+  80:Core/Src/main.c ****     huart2.Init.StopBits                =    UART_STOPBITS_1;
+  89              		.loc 1 80 41 is_stmt 0 view .LVU11
   90 000e 0023     		movs	r3, #0
   91 0010 8360     		str	r3, [r0, #8]
-ARM GAS  /var/folders/cw/yd42cdzd0yd5y__m68_66wjm0000gn/T//ccVMV3rp.s 			page 4
-
-
-  64:Core/Src/main.c ****     huart2.Init.Parity                  =    UART_PARITY_NONE;
-  92              		.loc 1 64 5 is_stmt 1 view .LVU12
-  64:Core/Src/main.c ****     huart2.Init.Parity                  =    UART_PARITY_NONE;
-  93              		.loc 1 64 41 is_stmt 0 view .LVU13
+  81:Core/Src/main.c ****     huart2.Init.Parity                  =    UART_PARITY_NONE;
+  92              		.loc 1 81 5 is_stmt 1 view .LVU12
+  81:Core/Src/main.c ****     huart2.Init.Parity                  =    UART_PARITY_NONE;
+  93              		.loc 1 81 41 is_stmt 0 view .LVU13
   94 0012 C360     		str	r3, [r0, #12]
-  65:Core/Src/main.c ****     huart2.Init.HwFlowCtl               =    UART_HWCONTROL_NONE;
-  95              		.loc 1 65 5 is_stmt 1 view .LVU14
-  65:Core/Src/main.c ****     huart2.Init.HwFlowCtl               =    UART_HWCONTROL_NONE;
-  96              		.loc 1 65 41 is_stmt 0 view .LVU15
+  82:Core/Src/main.c ****     huart2.Init.HwFlowCtl               =    UART_HWCONTROL_NONE;
+  95              		.loc 1 82 5 is_stmt 1 view .LVU14
+  82:Core/Src/main.c ****     huart2.Init.HwFlowCtl               =    UART_HWCONTROL_NONE;
+  96              		.loc 1 82 41 is_stmt 0 view .LVU15
   97 0014 0361     		str	r3, [r0, #16]
-  66:Core/Src/main.c ****     huart2.Init.Mode                    =    UART_MODE_TX_RX;
-  98              		.loc 1 66 5 is_stmt 1 view .LVU16
-  66:Core/Src/main.c ****     huart2.Init.Mode                    =    UART_MODE_TX_RX;
-  99              		.loc 1 66 41 is_stmt 0 view .LVU17
+  83:Core/Src/main.c ****     huart2.Init.Mode                    =    UART_MODE_TX_RX;
+  98              		.loc 1 83 5 is_stmt 1 view .LVU16
+  83:Core/Src/main.c ****     huart2.Init.Mode                    =    UART_MODE_TX_RX;
+  99              		.loc 1 83 41 is_stmt 0 view .LVU17
  100 0016 8361     		str	r3, [r0, #24]
-  67:Core/Src/main.c **** 
- 101              		.loc 1 67 5 is_stmt 1 view .LVU18
-  67:Core/Src/main.c **** 
- 102              		.loc 1 67 41 is_stmt 0 view .LVU19
+  84:Core/Src/main.c **** 
+ 101              		.loc 1 84 5 is_stmt 1 view .LVU18
+  84:Core/Src/main.c **** 
+ 102              		.loc 1 84 41 is_stmt 0 view .LVU19
  103 0018 0C23     		movs	r3, #12
  104 001a 4361     		str	r3, [r0, #20]
-  69:Core/Src/main.c ****     {
- 105              		.loc 1 69 5 is_stmt 1 view .LVU20
-  69:Core/Src/main.c ****     {
- 106              		.loc 1 69 19 is_stmt 0 view .LVU21
+  86:Core/Src/main.c ****     {
+ 105              		.loc 1 86 5 is_stmt 1 view .LVU20
+  86:Core/Src/main.c ****     {
+ 106              		.loc 1 86 19 is_stmt 0 view .LVU21
  107 001c FFF7FEFF 		bl	HAL_UART_Init
  108              	.LVL0:
-  69:Core/Src/main.c ****     {
- 109              		.loc 1 69 8 discriminator 1 view .LVU22
+  86:Core/Src/main.c ****     {
+ 109              		.loc 1 86 8 discriminator 1 view .LVU22
  110 0020 00B9     		cbnz	r0, .L7
-  74:Core/Src/main.c **** 
- 111              		.loc 1 74 1 view .LVU23
+  91:Core/Src/main.c **** 
+ 111              		.loc 1 91 1 view .LVU23
  112 0022 08BD     		pop	{r3, pc}
  113              	.L7:
-  72:Core/Src/main.c ****     }
- 114              		.loc 1 72 9 is_stmt 1 view .LVU24
+  89:Core/Src/main.c ****     }
+ 114              		.loc 1 89 9 is_stmt 1 view .LVU24
  115 0024 FFF7FEFF 		bl	Error_handler
  116              	.LVL1:
  117              	.L9:
  118              		.align	2
+ARM GAS  /var/folders/cw/yd42cdzd0yd5y__m68_66wjm0000gn/T//cc2tIhE0.s 			page 5
+
+
  119              	.L8:
  120 0028 00000000 		.word	huart2
  121 002c 00440040 		.word	1073759232
  122              		.cfi_endproc
  123              	.LFE136:
- 125              		.section	.text.convert_to_upper,"ax",%progbits
+ 125              		.section	.text.main,"ax",%progbits
  126              		.align	1
- 127              		.global	convert_to_upper
+ 127              		.global	main
  128              		.syntax unified
  129              		.thumb
  130              		.thumb_func
- 132              	convert_to_upper:
- 133              	.LVL2:
- 134              	.LFB138:
-  79:Core/Src/main.c **** }
-  80:Core/Src/main.c **** 
-  81:Core/Src/main.c **** uint8_t convert_to_upper(uint8_t data)
-ARM GAS  /var/folders/cw/yd42cdzd0yd5y__m68_66wjm0000gn/T//ccVMV3rp.s 			page 5
-
-
-  82:Core/Src/main.c **** {
- 135              		.loc 1 82 1 view -0
- 136              		.cfi_startproc
- 137              		@ args = 0, pretend = 0, frame = 0
- 138              		@ frame_needed = 0, uses_anonymous_args = 0
- 139              		@ link register save eliminated.
-  83:Core/Src/main.c ****     if ((data >= 'a') && (data <= 'z'))
- 140              		.loc 1 83 5 view .LVU26
- 141              		.loc 1 83 23 is_stmt 0 view .LVU27
- 142 0000 A0F16103 		sub	r3, r0, #97
- 143 0004 DBB2     		uxtb	r3, r3
- 144              		.loc 1 83 8 view .LVU28
- 145 0006 192B     		cmp	r3, #25
- 146 0008 01D8     		bhi	.L11
-  84:Core/Src/main.c ****     {
-  85:Core/Src/main.c ****         data = data - ('a' - 'A');
- 147              		.loc 1 85 9 is_stmt 1 view .LVU29
- 148              		.loc 1 85 14 is_stmt 0 view .LVU30
- 149 000a 2038     		subs	r0, r0, #32
- 150              	.LVL3:
- 151              		.loc 1 85 14 view .LVU31
- 152 000c C0B2     		uxtb	r0, r0
- 153              	.LVL4:
- 154              	.L11:
-  86:Core/Src/main.c ****     }
-  87:Core/Src/main.c ****     return data;
- 155              		.loc 1 87 5 is_stmt 1 view .LVU32
-  88:Core/Src/main.c **** }
- 156              		.loc 1 88 1 is_stmt 0 view .LVU33
- 157 000e 7047     		bx	lr
- 158              		.cfi_endproc
- 159              	.LFE138:
- 161              		.section	.rodata.main.str1.4,"aMS",%progbits,1
- 162              		.align	2
- 163              	.LC0:
- 164 0000 0D0A00   		.ascii	"\015\012\000"
- 165              		.section	.text.main,"ax",%progbits
- 166              		.align	1
- 167              		.global	main
- 168              		.syntax unified
- 169              		.thumb
- 170              		.thumb_func
- 172              	main:
- 173              	.LFB134:
-  19:Core/Src/main.c ****     HAL_Init();
- 174              		.loc 1 19 1 is_stmt 1 view -0
- 175              		.cfi_startproc
- 176              		@ args = 0, pretend = 0, frame = 112
- 177              		@ frame_needed = 0, uses_anonymous_args = 0
- 178 0000 70B5     		push	{r4, r5, r6, lr}
- 179              	.LCFI1:
- 180              		.cfi_def_cfa_offset 16
- 181              		.cfi_offset 4, -16
- 182              		.cfi_offset 5, -12
- 183              		.cfi_offset 6, -8
- 184              		.cfi_offset 14, -4
- 185 0002 9CB0     		sub	sp, sp, #112
-ARM GAS  /var/folders/cw/yd42cdzd0yd5y__m68_66wjm0000gn/T//ccVMV3rp.s 			page 6
-
-
- 186              	.LCFI2:
- 187              		.cfi_def_cfa_offset 128
-  20:Core/Src/main.c ****     SystemClockConfig();
- 188              		.loc 1 20 5 view .LVU35
- 189 0004 FFF7FEFF 		bl	HAL_Init
- 190              	.LVL5:
-  21:Core/Src/main.c ****     UART2_Init();
- 191              		.loc 1 21 5 view .LVU36
-  22:Core/Src/main.c **** 
- 192              		.loc 1 22 5 view .LVU37
- 193 0008 FFF7FEFF 		bl	UART2_Init
- 194              	.LVL6:
-  24:Core/Src/main.c ****     HAL_UART_Transmit(&huart2, (uint8_t*)user_data, len_of_data, HAL_MAX_DELAY);
- 195              		.loc 1 24 5 view .LVU38
-  24:Core/Src/main.c ****     HAL_UART_Transmit(&huart2, (uint8_t*)user_data, len_of_data, HAL_MAX_DELAY);
- 196              		.loc 1 24 28 is_stmt 0 view .LVU39
- 197 000c 224B     		ldr	r3, .L17
- 198 000e 1C68     		ldr	r4, [r3]
- 199 0010 2046     		mov	r0, r4
- 200 0012 FFF7FEFF 		bl	strlen
- 201              	.LVL7:
-  25:Core/Src/main.c **** 
- 202              		.loc 1 25 5 is_stmt 1 view .LVU40
- 203 0016 4FF0FF33 		mov	r3, #-1
- 204 001a 82B2     		uxth	r2, r0
- 205 001c 2146     		mov	r1, r4
- 206 001e 1F48     		ldr	r0, .L17+4
- 207              	.LVL8:
-  25:Core/Src/main.c **** 
- 208              		.loc 1 25 5 is_stmt 0 view .LVU41
- 209 0020 FFF7FEFF 		bl	HAL_UART_Transmit
- 210              	.LVL9:
-  27:Core/Src/main.c ****     uint8_t data_buffer[100];
- 211              		.loc 1 27 5 is_stmt 1 view .LVU42
-  28:Core/Src/main.c ****     uint32_t count = 0;
- 212              		.loc 1 28 5 view .LVU43
+ 132              	main:
+ 133              	.LFB134:
+  26:Core/Src/main.c ****     HAL_Init();
+ 134              		.loc 1 26 1 view -0
+ 135              		.cfi_startproc
+ 136              		@ args = 0, pretend = 0, frame = 0
+ 137              		@ frame_needed = 0, uses_anonymous_args = 0
+ 138 0000 10B5     		push	{r4, lr}
+ 139              	.LCFI1:
+ 140              		.cfi_def_cfa_offset 8
+ 141              		.cfi_offset 4, -8
+ 142              		.cfi_offset 14, -4
+  27:Core/Src/main.c ****     SystemClockConfig();
+ 143              		.loc 1 27 5 view .LVU26
+ 144 0002 FFF7FEFF 		bl	HAL_Init
+ 145              	.LVL2:
+  28:Core/Src/main.c ****     UART2_Init();
+ 146              		.loc 1 28 5 view .LVU27
   29:Core/Src/main.c **** 
- 213              		.loc 1 29 5 view .LVU44
-  29:Core/Src/main.c **** 
- 214              		.loc 1 29 14 is_stmt 0 view .LVU45
- 215 0024 0024     		movs	r4, #0
- 216 0026 1CE0     		b	.L13
- 217              	.LVL10:
- 218              	.L14:
- 219              	.LBB2:
-  44:Core/Src/main.c **** 
- 220              		.loc 1 44 13 is_stmt 1 view .LVU46
-  44:Core/Src/main.c **** 
- 221              		.loc 1 44 21 is_stmt 0 view .LVU47
- 222 0028 1D4B     		ldr	r3, .L17+8
- 223 002a 1B68     		ldr	r3, [r3]
- 224 002c ADF80430 		strh	r3, [sp, #4]	@ movhi
- 225 0030 1B0C     		lsrs	r3, r3, #16
- 226 0032 8DF80630 		strb	r3, [sp, #6]
-  46:Core/Src/main.c ****             HAL_UART_Transmit(&huart2, data_buffer, count, HAL_MAX_DELAY);
- 227              		.loc 1 46 13 is_stmt 1 view .LVU48
-  46:Core/Src/main.c ****             HAL_UART_Transmit(&huart2, data_buffer, count, HAL_MAX_DELAY);
-ARM GAS  /var/folders/cw/yd42cdzd0yd5y__m68_66wjm0000gn/T//ccVMV3rp.s 			page 7
+ 147              		.loc 1 29 5 view .LVU28
+ 148 0006 FFF7FEFF 		bl	UART2_Init
+ 149              	.LVL3:
+  31:Core/Src/main.c ****     HAL_UART_Transmit(&huart2, (uint8_t*)user_data, len_of_data, HAL_MAX_DELAY);
+ 150              		.loc 1 31 5 view .LVU29
+  31:Core/Src/main.c ****     HAL_UART_Transmit(&huart2, (uint8_t*)user_data, len_of_data, HAL_MAX_DELAY);
+ 151              		.loc 1 31 28 is_stmt 0 view .LVU30
+ 152 000a 0B4B     		ldr	r3, .L15
+ 153 000c 1C68     		ldr	r4, [r3]
+ 154 000e 2046     		mov	r0, r4
+ 155 0010 FFF7FEFF 		bl	strlen
+ 156              	.LVL4:
+  32:Core/Src/main.c **** 
+ 157              		.loc 1 32 5 is_stmt 1 view .LVU31
+ 158 0014 4FF0FF33 		mov	r3, #-1
+ 159 0018 82B2     		uxth	r2, r0
+ 160 001a 2146     		mov	r1, r4
+ 161 001c 0748     		ldr	r0, .L15+4
+ 162              	.LVL5:
+  32:Core/Src/main.c **** 
+ 163              		.loc 1 32 5 is_stmt 0 view .LVU32
+ 164 001e FFF7FEFF 		bl	HAL_UART_Transmit
+ 165              	.LVL6:
+  34:Core/Src/main.c ****     {
+ 166              		.loc 1 34 5 is_stmt 1 view .LVU33
+  34:Core/Src/main.c ****     {
+ 167              		.loc 1 34 10 is_stmt 0 view .LVU34
+ARM GAS  /var/folders/cw/yd42cdzd0yd5y__m68_66wjm0000gn/T//cc2tIhE0.s 			page 6
 
 
- 228              		.loc 1 46 32 is_stmt 0 view .LVU49
- 229 0036 04F17003 		add	r3, r4, #112
- 230 003a 6B44     		add	r3, sp, r3
- 231 003c 0025     		movs	r5, #0
- 232 003e 03F8685C 		strb	r5, [r3, #-104]
-  47:Core/Src/main.c ****             HAL_UART_Transmit(&huart2, new_line, sizeof(new_line) - 1U, HAL_MAX_DELAY);
- 233              		.loc 1 47 13 is_stmt 1 view .LVU50
- 234 0042 164E     		ldr	r6, .L17+4
- 235 0044 4FF0FF33 		mov	r3, #-1
- 236 0048 A2B2     		uxth	r2, r4
- 237 004a 02A9     		add	r1, sp, #8
- 238 004c 3046     		mov	r0, r6
- 239 004e FFF7FEFF 		bl	HAL_UART_Transmit
- 240              	.LVL11:
-  48:Core/Src/main.c ****             count = 0;
- 241              		.loc 1 48 13 view .LVU51
- 242 0052 4FF0FF33 		mov	r3, #-1
- 243 0056 0222     		movs	r2, #2
- 244 0058 01A9     		add	r1, sp, #4
- 245 005a 3046     		mov	r0, r6
- 246 005c FFF7FEFF 		bl	HAL_UART_Transmit
- 247              	.LVL12:
-  49:Core/Src/main.c ****         }
- 248              		.loc 1 49 13 view .LVU52
-  49:Core/Src/main.c ****         }
- 249              		.loc 1 49 19 is_stmt 0 view .LVU53
- 250 0060 2C46     		mov	r4, r5
- 251              	.LVL13:
- 252              	.L13:
-  49:Core/Src/main.c ****         }
- 253              		.loc 1 49 19 view .LVU54
- 254              	.LBE2:
-  31:Core/Src/main.c ****     {
- 255              		.loc 1 31 5 is_stmt 1 view .LVU55
-  33:Core/Src/main.c **** 
- 256              		.loc 1 33 9 view .LVU56
- 257 0062 4FF0FF33 		mov	r3, #-1
- 258 0066 0122     		movs	r2, #1
- 259 0068 0DF16F01 		add	r1, sp, #111
- 260 006c 0B48     		ldr	r0, .L17+4
- 261 006e FFF7FEFF 		bl	HAL_UART_Receive
- 262              	.LVL14:
-  35:Core/Src/main.c ****         {
- 263              		.loc 1 35 9 view .LVU57
-  35:Core/Src/main.c ****         {
- 264              		.loc 1 35 23 is_stmt 0 view .LVU58
- 265 0072 9DF86F00 		ldrb	r0, [sp, #111]	@ zero_extendqisi2
-  35:Core/Src/main.c ****         {
- 266              		.loc 1 35 12 view .LVU59
- 267 0076 0D28     		cmp	r0, #13
- 268 0078 D6D0     		beq	.L14
-  35:Core/Src/main.c ****         {
- 269              		.loc 1 35 32 discriminator 1 view .LVU60
- 270 007a 0A28     		cmp	r0, #10
- 271 007c D4D0     		beq	.L14
-  37:Core/Src/main.c ****             {
- 272              		.loc 1 37 13 is_stmt 1 view .LVU61
-ARM GAS  /var/folders/cw/yd42cdzd0yd5y__m68_66wjm0000gn/T//ccVMV3rp.s 			page 8
+ 168 0022 04E0     		b	.L11
+ 169              	.L12:
+  37:Core/Src/main.c **** 
+ 170              		.loc 1 37 5 is_stmt 1 view .LVU35
+ 171 0024 0122     		movs	r2, #1
+ 172 0026 0649     		ldr	r1, .L15+8
+ 173 0028 0448     		ldr	r0, .L15+4
+ 174 002a FFF7FEFF 		bl	HAL_UART_Receive_IT
+ 175              	.LVL7:
+ 176              	.L11:
+  34:Core/Src/main.c ****     {
+ 177              		.loc 1 34 30 view .LVU36
+ 178 002e 054B     		ldr	r3, .L15+12
+ 179 0030 1B78     		ldrb	r3, [r3]	@ zero_extendqisi2
+ 180 0032 002B     		cmp	r3, #0
+ 181 0034 F6D0     		beq	.L12
+ 182              	.L13:
+  41:Core/Src/main.c ****     // uint8_t rcv_data;
+ 183              		.loc 1 41 5 view .LVU37
+  41:Core/Src/main.c ****     // uint8_t rcv_data;
+ 184              		.loc 1 41 10 view .LVU38
+ 185 0036 FEE7     		b	.L13
+ 186              	.L16:
+ 187              		.align	2
+ 188              	.L15:
+ 189 0038 00000000 		.word	user_data
+ 190 003c 00000000 		.word	huart2
+ 191 0040 00000000 		.word	recv_data
+ 192 0044 00000000 		.word	reception_complete
+ 193              		.cfi_endproc
+ 194              	.LFE134:
+ 196              		.section	.text.HAL_UART_RxCpltCallback,"ax",%progbits
+ 197              		.align	1
+ 198              		.global	HAL_UART_RxCpltCallback
+ 199              		.syntax unified
+ 200              		.thumb
+ 201              		.thumb_func
+ 203              	HAL_UART_RxCpltCallback:
+ 204              	.LVL8:
+ 205              	.LFB138:
+  96:Core/Src/main.c **** }
+  97:Core/Src/main.c **** 
+  98:Core/Src/main.c **** void HAL_UART_RxCpltCallback(UART_HandleTypeDef *huart)
+  99:Core/Src/main.c **** {
+ 206              		.loc 1 99 1 view -0
+ 207              		.cfi_startproc
+ 208              		@ args = 0, pretend = 0, frame = 0
+ 209              		@ frame_needed = 0, uses_anonymous_args = 0
+ 210              		.loc 1 99 1 is_stmt 0 view .LVU40
+ 211 0000 08B5     		push	{r3, lr}
+ 212              	.LCFI2:
+ 213              		.cfi_def_cfa_offset 8
+ 214              		.cfi_offset 3, -8
+ 215              		.cfi_offset 14, -4
+ 100:Core/Src/main.c ****     if( recv_data == '\r')
+ 216              		.loc 1 100 5 is_stmt 1 view .LVU41
+ 217              		.loc 1 100 19 is_stmt 0 view .LVU42
+ARM GAS  /var/folders/cw/yd42cdzd0yd5y__m68_66wjm0000gn/T//cc2tIhE0.s 			page 7
 
 
-  37:Core/Src/main.c ****             {
- 273              		.loc 1 37 16 is_stmt 0 view .LVU62
- 274 007e 622C     		cmp	r4, #98
- 275 0080 EFD8     		bhi	.L13
-  39:Core/Src/main.c ****             }
- 276              		.loc 1 39 17 is_stmt 1 view .LVU63
-  39:Core/Src/main.c ****             }
- 277              		.loc 1 39 34 is_stmt 0 view .LVU64
- 278 0082 651C     		adds	r5, r4, #1
- 279              	.LVL15:
-  39:Core/Src/main.c ****             }
- 280              		.loc 1 39 40 view .LVU65
- 281 0084 FFF7FEFF 		bl	convert_to_upper
- 282              	.LVL16:
-  39:Core/Src/main.c ****             }
- 283              		.loc 1 39 38 discriminator 1 view .LVU66
- 284 0088 04F17003 		add	r3, r4, #112
- 285 008c 0DEB0304 		add	r4, sp, r3
- 286 0090 04F8680C 		strb	r0, [r4, #-104]
-  39:Core/Src/main.c ****             }
- 287              		.loc 1 39 34 view .LVU67
- 288 0094 2C46     		mov	r4, r5
- 289 0096 E4E7     		b	.L13
- 290              	.L18:
- 291              		.align	2
- 292              	.L17:
- 293 0098 00000000 		.word	user_data
- 294 009c 00000000 		.word	huart2
- 295 00a0 00000000 		.word	.LC0
- 296              		.cfi_endproc
- 297              	.LFE134:
- 299              		.global	user_data
- 300              		.section	.rodata.str1.4,"aMS",%progbits,1
- 301              		.align	2
- 302              	.LC1:
- 303 0000 54686520 		.ascii	"The application is running\015\012\000"
- 303      6170706C 
- 303      69636174 
- 303      696F6E20 
- 303      69732072 
- 304              		.section	.data.user_data,"aw"
- 305              		.align	2
- 308              	user_data:
- 309 0000 00000000 		.word	.LC1
- 310              		.global	huart2
- 311              		.section	.bss.huart2,"aw",%nobits
- 312              		.align	2
- 315              	huart2:
- 316 0000 00000000 		.space	72
- 316      00000000 
- 316      00000000 
- 316      00000000 
- 316      00000000 
- 317              		.text
- 318              	.Letext0:
- 319              		.file 2 "/Applications/ArmGNUToolchain/14.2.rel1/arm-none-eabi/arm-none-eabi/include/machine/_defa
- 320              		.file 3 "/Applications/ArmGNUToolchain/14.2.rel1/arm-none-eabi/arm-none-eabi/include/sys/_stdint.h
-ARM GAS  /var/folders/cw/yd42cdzd0yd5y__m68_66wjm0000gn/T//ccVMV3rp.s 			page 9
+ 218 0002 0E4B     		ldr	r3, .L22
+ 219 0004 1B78     		ldrb	r3, [r3]	@ zero_extendqisi2
+ 220              		.loc 1 100 7 view .LVU43
+ 221 0006 0D2B     		cmp	r3, #13
+ 222 0008 06D0     		beq	.L21
+ 101:Core/Src/main.c ****     {
+ 102:Core/Src/main.c ****      reception_complete = true;   
+ 103:Core/Src/main.c ****      data_buffer[count++] = '\r';
+ 104:Core/Src/main.c ****      HAL_UART_Transmit(&huart2, data_buffer, count, HAL_MAX_DELAY);
+ 105:Core/Src/main.c ****     }
+ 106:Core/Src/main.c ****     else
+ 107:Core/Src/main.c ****     {
+ 108:Core/Src/main.c ****         data_buffer[count++]    = recv_data;
+ 223              		.loc 1 108 9 is_stmt 1 view .LVU44
+ 224              		.loc 1 108 26 is_stmt 0 view .LVU45
+ 225 000a 0D49     		ldr	r1, .L22+4
+ 226 000c 0A68     		ldr	r2, [r1]
+ 227 000e 501C     		adds	r0, r2, #1
+ 228              	.LVL9:
+ 229              		.loc 1 108 26 view .LVU46
+ 230 0010 0860     		str	r0, [r1]
+ 231              		.loc 1 108 33 view .LVU47
+ 232 0012 0C49     		ldr	r1, .L22+8
+ 233 0014 8B54     		strb	r3, [r1, r2]
+ 234              	.L17:
+ 109:Core/Src/main.c ****     }
+ 110:Core/Src/main.c **** }
+ 235              		.loc 1 110 1 view .LVU48
+ 236 0016 08BD     		pop	{r3, pc}
+ 237              	.LVL10:
+ 238              	.L21:
+ 102:Core/Src/main.c ****      data_buffer[count++] = '\r';
+ 239              		.loc 1 102 6 is_stmt 1 view .LVU49
+ 102:Core/Src/main.c ****      data_buffer[count++] = '\r';
+ 240              		.loc 1 102 25 is_stmt 0 view .LVU50
+ 241 0018 0B4B     		ldr	r3, .L22+12
+ 242 001a 0122     		movs	r2, #1
+ 243 001c 1A70     		strb	r2, [r3]
+ 103:Core/Src/main.c ****      HAL_UART_Transmit(&huart2, data_buffer, count, HAL_MAX_DELAY);
+ 244              		.loc 1 103 6 is_stmt 1 view .LVU51
+ 103:Core/Src/main.c ****      HAL_UART_Transmit(&huart2, data_buffer, count, HAL_MAX_DELAY);
+ 245              		.loc 1 103 23 is_stmt 0 view .LVU52
+ 246 001e 0849     		ldr	r1, .L22+4
+ 247 0020 0B68     		ldr	r3, [r1]
+ 248 0022 9A18     		adds	r2, r3, r2
+ 249 0024 0A60     		str	r2, [r1]
+ 103:Core/Src/main.c ****      HAL_UART_Transmit(&huart2, data_buffer, count, HAL_MAX_DELAY);
+ 250              		.loc 1 103 27 view .LVU53
+ 251 0026 0749     		ldr	r1, .L22+8
+ 252 0028 0D20     		movs	r0, #13
+ 253              	.LVL11:
+ 103:Core/Src/main.c ****      HAL_UART_Transmit(&huart2, data_buffer, count, HAL_MAX_DELAY);
+ 254              		.loc 1 103 27 view .LVU54
+ 255 002a C854     		strb	r0, [r1, r3]
+ 104:Core/Src/main.c ****     }
+ 256              		.loc 1 104 6 is_stmt 1 view .LVU55
+ 257 002c 4FF0FF33 		mov	r3, #-1
+ARM GAS  /var/folders/cw/yd42cdzd0yd5y__m68_66wjm0000gn/T//cc2tIhE0.s 			page 8
 
 
- 321              		.file 4 "Drivers/CMSIS/Device/ST/STM32F4xx/Include/stm32f407xx.h"
- 322              		.file 5 "/Applications/ArmGNUToolchain/14.2.rel1/arm-none-eabi/lib/gcc/arm-none-eabi/14.2.1/includ
- 323              		.file 6 "Drivers/STM32F4xx_HAL_Driver/Inc/stm32f4xx_hal_def.h"
- 324              		.file 7 "Drivers/STM32F4xx_HAL_Driver/Inc/stm32f4xx_hal_dma.h"
- 325              		.file 8 "Drivers/STM32F4xx_HAL_Driver/Inc/stm32f4xx_hal_uart.h"
- 326              		.file 9 "/Applications/ArmGNUToolchain/14.2.rel1/arm-none-eabi/arm-none-eabi/include/string.h"
- 327              		.file 10 "Drivers/STM32F4xx_HAL_Driver/Inc/stm32f4xx_hal.h"
-ARM GAS  /var/folders/cw/yd42cdzd0yd5y__m68_66wjm0000gn/T//ccVMV3rp.s 			page 10
+ 258 0030 92B2     		uxth	r2, r2
+ 259 0032 0648     		ldr	r0, .L22+16
+ 260 0034 FFF7FEFF 		bl	HAL_UART_Transmit
+ 261              	.LVL12:
+ 262 0038 EDE7     		b	.L17
+ 263              	.L23:
+ 264 003a 00BF     		.align	2
+ 265              	.L22:
+ 266 003c 00000000 		.word	recv_data
+ 267 0040 00000000 		.word	count
+ 268 0044 00000000 		.word	data_buffer
+ 269 0048 00000000 		.word	reception_complete
+ 270 004c 00000000 		.word	huart2
+ 271              		.cfi_endproc
+ 272              	.LFE138:
+ 274              		.section	.text.convert_to_upper,"ax",%progbits
+ 275              		.align	1
+ 276              		.global	convert_to_upper
+ 277              		.syntax unified
+ 278              		.thumb
+ 279              		.thumb_func
+ 281              	convert_to_upper:
+ 282              	.LVL13:
+ 283              	.LFB139:
+ 111:Core/Src/main.c **** 
+ 112:Core/Src/main.c **** uint8_t convert_to_upper(uint8_t data)
+ 113:Core/Src/main.c **** {
+ 284              		.loc 1 113 1 view -0
+ 285              		.cfi_startproc
+ 286              		@ args = 0, pretend = 0, frame = 0
+ 287              		@ frame_needed = 0, uses_anonymous_args = 0
+ 288              		@ link register save eliminated.
+ 114:Core/Src/main.c ****     if ((data >= 'a') && (data <= 'z'))
+ 289              		.loc 1 114 5 view .LVU57
+ 290              		.loc 1 114 23 is_stmt 0 view .LVU58
+ 291 0000 A0F16103 		sub	r3, r0, #97
+ 292 0004 DBB2     		uxtb	r3, r3
+ 293              		.loc 1 114 8 view .LVU59
+ 294 0006 192B     		cmp	r3, #25
+ 295 0008 01D8     		bhi	.L25
+ 115:Core/Src/main.c ****     {
+ 116:Core/Src/main.c ****         data = data - ('a' - 'A');
+ 296              		.loc 1 116 9 is_stmt 1 view .LVU60
+ 297              		.loc 1 116 14 is_stmt 0 view .LVU61
+ 298 000a 2038     		subs	r0, r0, #32
+ 299              	.LVL14:
+ 300              		.loc 1 116 14 view .LVU62
+ 301 000c C0B2     		uxtb	r0, r0
+ 302              	.LVL15:
+ 303              	.L25:
+ 117:Core/Src/main.c ****     }
+ 118:Core/Src/main.c ****     return data;
+ 304              		.loc 1 118 5 is_stmt 1 view .LVU63
+ 119:Core/Src/main.c **** }
+ 305              		.loc 1 119 1 is_stmt 0 view .LVU64
+ 306 000e 7047     		bx	lr
+ 307              		.cfi_endproc
+ARM GAS  /var/folders/cw/yd42cdzd0yd5y__m68_66wjm0000gn/T//cc2tIhE0.s 			page 9
+
+
+ 308              	.LFE139:
+ 310              		.global	reception_complete
+ 311              		.section	.bss.reception_complete,"aw",%nobits
+ 314              	reception_complete:
+ 315 0000 00       		.space	1
+ 316              		.global	recv_data
+ 317              		.section	.bss.recv_data,"aw",%nobits
+ 320              	recv_data:
+ 321 0000 00       		.space	1
+ 322              		.global	count
+ 323              		.section	.bss.count,"aw",%nobits
+ 324              		.align	2
+ 327              	count:
+ 328 0000 00000000 		.space	4
+ 329              		.global	data_buffer
+ 330              		.section	.bss.data_buffer,"aw",%nobits
+ 331              		.align	2
+ 334              	data_buffer:
+ 335 0000 00000000 		.space	100
+ 335      00000000 
+ 335      00000000 
+ 335      00000000 
+ 335      00000000 
+ 336              		.global	user_data
+ 337              		.section	.rodata.str1.4,"aMS",%progbits,1
+ 338              		.align	2
+ 339              	.LC0:
+ 340 0000 54686520 		.ascii	"The application is running\015\012\000"
+ 340      6170706C 
+ 340      69636174 
+ 340      696F6E20 
+ 340      69732072 
+ 341              		.section	.data.user_data,"aw"
+ 342              		.align	2
+ 345              	user_data:
+ 346 0000 00000000 		.word	.LC0
+ 347              		.global	huart2
+ 348              		.section	.bss.huart2,"aw",%nobits
+ 349              		.align	2
+ 352              	huart2:
+ 353 0000 00000000 		.space	72
+ 353      00000000 
+ 353      00000000 
+ 353      00000000 
+ 353      00000000 
+ 354              		.text
+ 355              	.Letext0:
+ 356              		.file 2 "/Applications/ArmGNUToolchain/14.2.rel1/arm-none-eabi/arm-none-eabi/include/machine/_defa
+ 357              		.file 3 "/Applications/ArmGNUToolchain/14.2.rel1/arm-none-eabi/arm-none-eabi/include/sys/_stdint.h
+ 358              		.file 4 "Drivers/CMSIS/Device/ST/STM32F4xx/Include/stm32f407xx.h"
+ 359              		.file 5 "/Applications/ArmGNUToolchain/14.2.rel1/arm-none-eabi/lib/gcc/arm-none-eabi/14.2.1/includ
+ 360              		.file 6 "Drivers/STM32F4xx_HAL_Driver/Inc/stm32f4xx_hal_def.h"
+ 361              		.file 7 "Drivers/STM32F4xx_HAL_Driver/Inc/stm32f4xx_hal_dma.h"
+ 362              		.file 8 "Drivers/STM32F4xx_HAL_Driver/Inc/stm32f4xx_hal_uart.h"
+ 363              		.file 9 "/Applications/ArmGNUToolchain/14.2.rel1/arm-none-eabi/arm-none-eabi/include/string.h"
+ 364              		.file 10 "Drivers/STM32F4xx_HAL_Driver/Inc/stm32f4xx_hal.h"
+ARM GAS  /var/folders/cw/yd42cdzd0yd5y__m68_66wjm0000gn/T//cc2tIhE0.s 			page 10
 
 
 DEFINED SYMBOLS
                             *ABS*:00000000 main.c
-/var/folders/cw/yd42cdzd0yd5y__m68_66wjm0000gn/T//ccVMV3rp.s:21     .text.SystemClockConfig:00000000 $t
-/var/folders/cw/yd42cdzd0yd5y__m68_66wjm0000gn/T//ccVMV3rp.s:27     .text.SystemClockConfig:00000000 SystemClockConfig
-/var/folders/cw/yd42cdzd0yd5y__m68_66wjm0000gn/T//ccVMV3rp.s:40     .text.Error_handler:00000000 $t
-/var/folders/cw/yd42cdzd0yd5y__m68_66wjm0000gn/T//ccVMV3rp.s:46     .text.Error_handler:00000000 Error_handler
-/var/folders/cw/yd42cdzd0yd5y__m68_66wjm0000gn/T//ccVMV3rp.s:62     .text.UART2_Init:00000000 $t
-/var/folders/cw/yd42cdzd0yd5y__m68_66wjm0000gn/T//ccVMV3rp.s:68     .text.UART2_Init:00000000 UART2_Init
-/var/folders/cw/yd42cdzd0yd5y__m68_66wjm0000gn/T//ccVMV3rp.s:120    .text.UART2_Init:00000028 $d
-/var/folders/cw/yd42cdzd0yd5y__m68_66wjm0000gn/T//ccVMV3rp.s:315    .bss.huart2:00000000 huart2
-/var/folders/cw/yd42cdzd0yd5y__m68_66wjm0000gn/T//ccVMV3rp.s:126    .text.convert_to_upper:00000000 $t
-/var/folders/cw/yd42cdzd0yd5y__m68_66wjm0000gn/T//ccVMV3rp.s:132    .text.convert_to_upper:00000000 convert_to_upper
-/var/folders/cw/yd42cdzd0yd5y__m68_66wjm0000gn/T//ccVMV3rp.s:162    .rodata.main.str1.4:00000000 $d
-/var/folders/cw/yd42cdzd0yd5y__m68_66wjm0000gn/T//ccVMV3rp.s:166    .text.main:00000000 $t
-/var/folders/cw/yd42cdzd0yd5y__m68_66wjm0000gn/T//ccVMV3rp.s:172    .text.main:00000000 main
-/var/folders/cw/yd42cdzd0yd5y__m68_66wjm0000gn/T//ccVMV3rp.s:293    .text.main:00000098 $d
-/var/folders/cw/yd42cdzd0yd5y__m68_66wjm0000gn/T//ccVMV3rp.s:308    .data.user_data:00000000 user_data
-/var/folders/cw/yd42cdzd0yd5y__m68_66wjm0000gn/T//ccVMV3rp.s:301    .rodata.str1.4:00000000 $d
-/var/folders/cw/yd42cdzd0yd5y__m68_66wjm0000gn/T//ccVMV3rp.s:305    .data.user_data:00000000 $d
-/var/folders/cw/yd42cdzd0yd5y__m68_66wjm0000gn/T//ccVMV3rp.s:312    .bss.huart2:00000000 $d
+/var/folders/cw/yd42cdzd0yd5y__m68_66wjm0000gn/T//cc2tIhE0.s:21     .text.SystemClockConfig:00000000 $t
+/var/folders/cw/yd42cdzd0yd5y__m68_66wjm0000gn/T//cc2tIhE0.s:27     .text.SystemClockConfig:00000000 SystemClockConfig
+/var/folders/cw/yd42cdzd0yd5y__m68_66wjm0000gn/T//cc2tIhE0.s:40     .text.Error_handler:00000000 $t
+/var/folders/cw/yd42cdzd0yd5y__m68_66wjm0000gn/T//cc2tIhE0.s:46     .text.Error_handler:00000000 Error_handler
+/var/folders/cw/yd42cdzd0yd5y__m68_66wjm0000gn/T//cc2tIhE0.s:62     .text.UART2_Init:00000000 $t
+/var/folders/cw/yd42cdzd0yd5y__m68_66wjm0000gn/T//cc2tIhE0.s:68     .text.UART2_Init:00000000 UART2_Init
+/var/folders/cw/yd42cdzd0yd5y__m68_66wjm0000gn/T//cc2tIhE0.s:120    .text.UART2_Init:00000028 $d
+/var/folders/cw/yd42cdzd0yd5y__m68_66wjm0000gn/T//cc2tIhE0.s:352    .bss.huart2:00000000 huart2
+/var/folders/cw/yd42cdzd0yd5y__m68_66wjm0000gn/T//cc2tIhE0.s:126    .text.main:00000000 $t
+/var/folders/cw/yd42cdzd0yd5y__m68_66wjm0000gn/T//cc2tIhE0.s:132    .text.main:00000000 main
+/var/folders/cw/yd42cdzd0yd5y__m68_66wjm0000gn/T//cc2tIhE0.s:189    .text.main:00000038 $d
+/var/folders/cw/yd42cdzd0yd5y__m68_66wjm0000gn/T//cc2tIhE0.s:345    .data.user_data:00000000 user_data
+/var/folders/cw/yd42cdzd0yd5y__m68_66wjm0000gn/T//cc2tIhE0.s:320    .bss.recv_data:00000000 recv_data
+/var/folders/cw/yd42cdzd0yd5y__m68_66wjm0000gn/T//cc2tIhE0.s:314    .bss.reception_complete:00000000 reception_complete
+/var/folders/cw/yd42cdzd0yd5y__m68_66wjm0000gn/T//cc2tIhE0.s:197    .text.HAL_UART_RxCpltCallback:00000000 $t
+/var/folders/cw/yd42cdzd0yd5y__m68_66wjm0000gn/T//cc2tIhE0.s:203    .text.HAL_UART_RxCpltCallback:00000000 HAL_UART_RxCpltCallback
+/var/folders/cw/yd42cdzd0yd5y__m68_66wjm0000gn/T//cc2tIhE0.s:266    .text.HAL_UART_RxCpltCallback:0000003c $d
+/var/folders/cw/yd42cdzd0yd5y__m68_66wjm0000gn/T//cc2tIhE0.s:327    .bss.count:00000000 count
+/var/folders/cw/yd42cdzd0yd5y__m68_66wjm0000gn/T//cc2tIhE0.s:334    .bss.data_buffer:00000000 data_buffer
+/var/folders/cw/yd42cdzd0yd5y__m68_66wjm0000gn/T//cc2tIhE0.s:275    .text.convert_to_upper:00000000 $t
+/var/folders/cw/yd42cdzd0yd5y__m68_66wjm0000gn/T//cc2tIhE0.s:281    .text.convert_to_upper:00000000 convert_to_upper
+/var/folders/cw/yd42cdzd0yd5y__m68_66wjm0000gn/T//cc2tIhE0.s:315    .bss.reception_complete:00000000 $d
+/var/folders/cw/yd42cdzd0yd5y__m68_66wjm0000gn/T//cc2tIhE0.s:321    .bss.recv_data:00000000 $d
+/var/folders/cw/yd42cdzd0yd5y__m68_66wjm0000gn/T//cc2tIhE0.s:324    .bss.count:00000000 $d
+/var/folders/cw/yd42cdzd0yd5y__m68_66wjm0000gn/T//cc2tIhE0.s:331    .bss.data_buffer:00000000 $d
+/var/folders/cw/yd42cdzd0yd5y__m68_66wjm0000gn/T//cc2tIhE0.s:338    .rodata.str1.4:00000000 $d
+/var/folders/cw/yd42cdzd0yd5y__m68_66wjm0000gn/T//cc2tIhE0.s:342    .data.user_data:00000000 $d
+/var/folders/cw/yd42cdzd0yd5y__m68_66wjm0000gn/T//cc2tIhE0.s:349    .bss.huart2:00000000 $d
 
 UNDEFINED SYMBOLS
 HAL_UART_Init
 HAL_Init
 strlen
 HAL_UART_Transmit
-HAL_UART_Receive
+HAL_UART_Receive_IT

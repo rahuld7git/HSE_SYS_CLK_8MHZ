@@ -3,6 +3,7 @@
 #include "stm32f4xx_hal.h"
 #include "main.h"
 #include<string.h>
+#include<stdbool.h>
 
 void SystemClockConfig(void);
 void UART2_Init(void);
@@ -15,6 +16,12 @@ UART_HandleTypeDef huart2;
 
 char *user_data = "The application is running\r\n";
 
+uint8_t data_buffer[100];
+uint32_t count = 0;
+uint8_t recv_data;
+
+bool reception_complete = false;
+
 int main(void)
 {
     HAL_Init();
@@ -24,31 +31,41 @@ int main(void)
     uint16_t len_of_data = strlen(user_data);
     HAL_UART_Transmit(&huart2, (uint8_t*)user_data, len_of_data, HAL_MAX_DELAY);
 
-    uint8_t rcv_data;
-    uint8_t data_buffer[100];
-    uint32_t count = 0;
-
-    while(1)
+    while(reception_complete == false)
     {
-        HAL_UART_Receive(&huart2, &rcv_data, 1, HAL_MAX_DELAY);
 
-        if ((rcv_data != '\r') && (rcv_data != '\n'))
-        {
-            if (count < sizeof(data_buffer) - 1U)
-            {
-                data_buffer[count++] = convert_to_upper(rcv_data);
-            }
-        }
-        else
-        {
-            uint8_t new_line[] = "\r\n";
+    HAL_UART_Receive_IT(&huart2, &recv_data, 1);
 
-            data_buffer[count] = '\0';
-            HAL_UART_Transmit(&huart2, data_buffer, count, HAL_MAX_DELAY);
-            HAL_UART_Transmit(&huart2, new_line, sizeof(new_line) - 1U, HAL_MAX_DELAY);
-            count = 0;
-        }
     }
+
+    while(1);
+    // uint8_t rcv_data;
+    // uint8_t data_buffer[100];
+    // uint32_t count = 0;
+
+    // while(1)
+    // {
+    //     HAL_UART_Receive(&huart2, &rcv_data, 1, HAL_MAX_DELAY);
+
+    //     if ((rcv_data != '\r') && (rcv_data != '\n'))
+    //     {
+    //         if (count < sizeof(data_buffer) - 1U)
+    //         {
+    //             data_buffer[count++] = convert_to_upper(rcv_data);
+    //         }
+    //     }
+    //     else
+    //     {
+    //         uint8_t new_line[] = "\r\n";
+
+    //         data_buffer[count] = '\0';
+    //         HAL_UART_Transmit(&huart2, data_buffer, count, HAL_MAX_DELAY);
+    //         HAL_UART_Transmit(&huart2, new_line, sizeof(new_line) - 1U, HAL_MAX_DELAY);
+    //         count = 0;
+    //     }
+    // }
+
+    return 0;
 }
 
 void SystemClockConfig(void)
@@ -76,6 +93,20 @@ void UART2_Init()
 void Error_handler(void)
 {
     while(1);
+}
+
+void HAL_UART_RxCpltCallback(UART_HandleTypeDef *huart)
+{
+    if( recv_data == '\r')
+    {
+     reception_complete = true;   
+     data_buffer[count++] = '\r';
+     HAL_UART_Transmit(&huart2, data_buffer, count, HAL_MAX_DELAY);
+    }
+    else
+    {
+        data_buffer[count++]    = recv_data;
+    }
 }
 
 uint8_t convert_to_upper(uint8_t data)
