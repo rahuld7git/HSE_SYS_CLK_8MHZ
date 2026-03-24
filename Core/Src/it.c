@@ -1,7 +1,6 @@
 // it.c (interrupt)
 
 #include "stm32f4xx_hal.h"
-extern UART_HandleTypeDef huart2;
 
 #include "it.h"
 #include "stm32f4xx_hal.h"
@@ -12,7 +11,3 @@ void SysTick_Handler(void)
     HAL_SYSTICK_IRQHandler();
 }
 
-void USART2_IRQHandler(void)
-{
-    HAL_UART_IRQHandler(&huart2);
-}
